@@ -93,24 +93,25 @@ Exam.prototype = /** @lends Numbas.Exam.prototype */ {
             });
         }
         var navigation = tryGet(data, 'navigation');
+        let onleave;
         if(navigation) {
             tryLoad(navigation, ['allowRegen', 'allowSteps', 'showFrontPage', 'showResultsPage', 'preventLeave', 'typeendtoleave', 'startPassword', 'allowAttemptDownload', 'downloadEncryptionKey', 'autoSubmit', 'navigateMode'], settings);
             tryLoad(navigation, ['reverse', 'browse'], settings, ['navigateReverse', 'navigateBrowse']);
-            var onleave = tryGet(navigation, 'onleave');
-            settings.navigationEvents.onleave = ExamEvent.createFromJSON('onleave', onleave);
+            onleave = tryGet(navigation, 'onleave');
         }
+        settings.navigationEvents.onleave = ExamEvent.createFromJSON('onleave', onleave);
+
         var timing = tryGet(data, 'timing');
+        let timeout;
+        let timedwarning;
         if(timing) {
             tryLoad(timing, ['allowPause'], settings);
-            var timeout = tryGet(timing, 'timeout');
-            if(timeout) {
-                settings.timerEvents.timeout = ExamEvent.createFromJSON('timeout', timeout);
-            }
-            var timedwarning = tryGet(timing, 'timedwarning');
-            if(timedwarning) {
-                settings.timerEvents.timedwarning = ExamEvent.createFromJSON('timedwarning', timedwarning);
-            }
+            timeout = tryGet(timing, 'timeout');
+            timedwarning = tryGet(timing, 'timedwarning');
         }
+        settings.timerEvents.timeout = ExamEvent.createFromJSON('timeout', timeout);
+        settings.timerEvents.timedwarning = ExamEvent.createFromJSON('timedwarning', timedwarning);
+
         var feedback = tryGet(data, 'feedback');
         if(feedback) {
             tryLoad(
