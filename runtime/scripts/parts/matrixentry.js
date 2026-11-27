@@ -273,9 +273,16 @@ MatrixEntryPart.prototype = /** @lends Numbas.parts.MatrixEntryPart.prototype */
             this.studentAnswerRows = m.length;
             this.studentAnswerColumns = this.studentAnswerRows > 0 ? m[0].length : 0;
         } else {
-            this.studentAnswerRows = 0;
-            this.studentAnswerColumns = 0;
+            this.studentAnswerRows = this.settings.numRows;
+            this.studentAnswerColumns = this.settings.numColumns;
             this.stagedAnswer = [];
+            for(let i=0; i<this.studentAnswerRows; i++) {
+                let row = [];
+                for(let j=0; j<this.studentAnswerColumns; j++) {
+                    row.push('');
+                }
+                this.stagedAnswer.push(row);
+            }
         }
         this.studentAnswer = this.stagedAnswer;
     },
