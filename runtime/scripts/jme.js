@@ -1579,7 +1579,8 @@ class Parser {
         'sgn':'sign',
         'len': 'abs',
         'length': 'abs',
-        'dec': 'decimal'
+        'dec': 'decimal',
+        'is_zero': 'iszero',
     };
 
     /**

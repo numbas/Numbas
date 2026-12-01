@@ -3307,6 +3307,15 @@ var vectormath = Numbas.vectormath = {
  * @namespace Numbas.matrixmath
  */
 var matrixmath = Numbas.matrixmath = {
+    /** Is every entry in this matrix zero?
+     *
+     * @param {matrix} m
+     * @returns {boolean}
+     */
+    is_zero: function(m) {
+        return m.every((r) => r.every(c => c == 0));
+    },
+
     /** Negate a matrix - negate each of its elements .
      *
      * @param {matrix} m

@@ -373,7 +373,9 @@ export default
                 "keywords": [
                     "integer",
                     "test",
-                    "zero"
+                    "zero",
+                    "vector",
+                    "matrix"
                 ],
                 "noexamples": false,
                 "calling_patterns": [
@@ -389,12 +391,32 @@ export default
                         "out": "false"
                     },
                     {
+                        "in": "iszero(1/3 - 1/6 - 1/6)",
+                        "out": "true"
+                    },
+                    {
                         "in": "iszero(dec(0))",
                         "out": "true"
                     },
                     {
                         "in": "iszero(sin(pi/2)-1)",
                         "out": "true"
+                    },
+                    {
+                        "in": "iszero(vector(0,0,0))",
+                        "out": "true"
+                    },
+                    {
+                        "in": "iszero(vector(0,1,0))",
+                        "out": "false"
+                    },
+                    {
+                        "in": "iszero(matrix([0,0],[0,0]))",
+                        "out": "true"
+                    },
+                    {
+                        "in": "iszero(id(2))",
+                        "out": "false"
                     }
                 ]
             },
@@ -2337,24 +2359,6 @@ export default
                     {
                         "in": "angle(vector(1,0),vector(0,1))",
                         "out": "1.5707963268"
-                    }
-                ]
-            },
-            {
-                "name": "is_zero",
-                "keywords": [
-                    "test",
-                    "zero",
-                    "vector"
-                ],
-                "noexamples": false,
-                "calling_patterns": [
-                    "is_zero(x)"
-                ],
-                "examples": [
-                    {
-                        "in": "is_zero(vector(0,0,0))",
-                        "out": "true"
                     }
                 ]
             },

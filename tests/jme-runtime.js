@@ -5523,6 +5523,15 @@ var vectormath = Numbas.vectormath = {
  * @namespace Numbas.matrixmath
  */
 var matrixmath = Numbas.matrixmath = {
+    /** Is every entry in this matrix zero?
+     *
+     * @param {matrix} m
+     * @returns {boolean}
+     */
+    is_zero: function(m) {
+        return m.every((r) => r.every(c => c == 0));
+    },
+
     /** Negate a matrix - negate each of its elements .
      *
      * @param {matrix} m
@@ -10962,7 +10971,8 @@ class Parser {
         'sgn':'sign',
         'len': 'abs',
         'length': 'abs',
-        'dec': 'decimal'
+        'dec': 'decimal',
+        'is_zero': 'iszero',
     };
 
     /**
@@ -16291,7 +16301,8 @@ builtin_function_set({name: 'trigonometry', description: 'Trigonometric function
             return new TList(o);
         }
     });
-    set.add_function('is_zero', [TVector], TBool, vectormath.is_zero);
+    set.add_function('iszero', [TVector], TBool, vectormath.is_zero);
+    set.add_function('iszero', [TMatrix], TBool, matrixmath.is_zero);
     set.add_function('id', [TNum], TMatrix, matrixmath.id);
     set.add_function('sum_cells', [TMatrix], TNum, matrixmath.sum_cells);
     set.add_function('numrows', [TMatrix], TNum, function(m) {
@@ -17841,8 +17852,14 @@ builtin_function_set({name: 'precision', description: 'Testing precision'}, (set
     set.add_function('isnan', [TDecimal], TBool, function(a) {
         return a.isNaN();
     })
+    set.add_function('iszero', [TNum], TBool, function(a) {
+        return a == 0;
+    })
     set.add_function('iszero', [TDecimal], TBool, function(a) {
         return a.isZero();
+    })
+    set.add_function('iszero', [TRational], TBool, function(a) {
+        return a.is_zero();
     })
     set.add_function('isnan', [TNum], TBool, function(n) {
         if(n.complex) {

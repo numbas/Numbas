@@ -5524,6 +5524,15 @@ var vectormath = Numbas.vectormath = {
  * @namespace Numbas.matrixmath
  */
 var matrixmath = Numbas.matrixmath = {
+    /** Is every entry in this matrix zero?
+     *
+     * @param {matrix} m
+     * @returns {boolean}
+     */
+    is_zero: function(m) {
+        return m.every((r) => r.every(c => c == 0));
+    },
+
     /** Negate a matrix - negate each of its elements .
      *
      * @param {matrix} m
@@ -10298,7 +10307,8 @@ class Parser {
         'sgn':'sign',
         'len': 'abs',
         'length': 'abs',
-        'dec': 'decimal'
+        'dec': 'decimal',
+        'is_zero': 'iszero',
     };
 
     /**
@@ -15627,7 +15637,8 @@ builtin_function_set({name: 'trigonometry', description: 'Trigonometric function
             return new TList(o);
         }
     });
-    set.add_function('is_zero', [TVector], TBool, vectormath.is_zero);
+    set.add_function('iszero', [TVector], TBool, vectormath.is_zero);
+    set.add_function('iszero', [TMatrix], TBool, matrixmath.is_zero);
     set.add_function('id', [TNum], TMatrix, matrixmath.id);
     set.add_function('sum_cells', [TMatrix], TNum, matrixmath.sum_cells);
     set.add_function('numrows', [TMatrix], TNum, function(m) {
@@ -17177,8 +17188,14 @@ builtin_function_set({name: 'precision', description: 'Testing precision'}, (set
     set.add_function('isnan', [TDecimal], TBool, function(a) {
         return a.isNaN();
     })
+    set.add_function('iszero', [TNum], TBool, function(a) {
+        return a == 0;
+    })
     set.add_function('iszero', [TDecimal], TBool, function(a) {
         return a.isZero();
+    })
+    set.add_function('iszero', [TRational], TBool, function(a) {
+        return a.is_zero();
     })
     set.add_function('isnan', [TNum], TBool, function(n) {
         if(n.complex) {
@@ -27365,24 +27382,25 @@ Exam.prototype = /** @lends Numbas.Exam.prototype */ {
             });
         }
         var navigation = tryGet(data, 'navigation');
+        let onleave;
         if(navigation) {
             tryLoad(navigation, ['allowRegen', 'allowSteps', 'showFrontPage', 'showResultsPage', 'preventLeave', 'typeendtoleave', 'startPassword', 'allowAttemptDownload', 'downloadEncryptionKey', 'autoSubmit', 'navigateMode'], settings);
             tryLoad(navigation, ['reverse', 'browse'], settings, ['navigateReverse', 'navigateBrowse']);
-            var onleave = tryGet(navigation, 'onleave');
-            settings.navigationEvents.onleave = ExamEvent.createFromJSON('onleave', onleave);
+            onleave = tryGet(navigation, 'onleave');
         }
+        settings.navigationEvents.onleave = ExamEvent.createFromJSON('onleave', onleave);
+
         var timing = tryGet(data, 'timing');
+        let timeout;
+        let timedwarning;
         if(timing) {
             tryLoad(timing, ['allowPause'], settings);
-            var timeout = tryGet(timing, 'timeout');
-            if(timeout) {
-                settings.timerEvents.timeout = ExamEvent.createFromJSON('timeout', timeout);
-            }
-            var timedwarning = tryGet(timing, 'timedwarning');
-            if(timedwarning) {
-                settings.timerEvents.timedwarning = ExamEvent.createFromJSON('timedwarning', timedwarning);
-            }
+            timeout = tryGet(timing, 'timeout');
+            timedwarning = tryGet(timing, 'timedwarning');
         }
+        settings.timerEvents.timeout = ExamEvent.createFromJSON('timeout', timeout);
+        settings.timerEvents.timedwarning = ExamEvent.createFromJSON('timedwarning', timedwarning);
+
         var feedback = tryGet(data, 'feedback');
         if(feedback) {
             tryLoad(
@@ -33445,7 +33463,7 @@ Numbas.signals.on('localisation initialised', () => {
     Knockout.components.register('answer-widget', {
         viewModel: function(params) {
             this.answerJSON = params.answer;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.disable = params.disable;
             this.widget = params.widget || Knockout.computed(function() {
@@ -33473,7 +33491,7 @@ Numbas.signals.on('localisation initialised', () => {
             var init = Knockout.unwrap(this.answerJSON) || {valid: false};
             this.input = Knockout.observable(init.valid ? init.value || '' : '');
             this.id = params.id;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.disable = params.disable;
             this.options = Knockout.unwrap(params.options);
             this.events = params.events;
@@ -33509,7 +33527,7 @@ Numbas.signals.on('localisation initialised', () => {
         viewModel: function(params) {
             var vm = this;
             this.answerJSON = params.answerJSON;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.options = Knockout.unwrap(params.options);
             this.returnString = defaultObservable(this.options.returnString, false);
@@ -33615,7 +33633,7 @@ Numbas.signals.on('localisation initialised', () => {
     Knockout.components.register('answer-widget-jme', {
         viewModel: function(params) {
             this.answerJSON = params.answerJSON;
-            var p = this.part = params.part;
+            var p = this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.options = Knockout.unwrap(params.options);
             this.showPreview = this.options.showPreview || false;
@@ -33802,7 +33820,7 @@ Numbas.signals.on('localisation initialised', () => {
         viewModel: function(params) {
             var vm = this;
             this.answerJSON = params.answerJSON;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.options = Knockout.unwrap(params.options);
             this.disable = params.disable;
@@ -33828,8 +33846,10 @@ Numbas.signals.on('localisation initialised', () => {
             var init = Knockout.unwrap(this.answerJSON);
             var value = init.value;
             if(value !== undefined) {
-                this.numRows(value.rows || 0);
-                this.numColumns(value.columns || (value || [[]])[0].length);
+                if(this.allowResize()) {
+                    this.numRows(value.rows || 0);
+                    this.numColumns(value.columns || (value.length ? value : [[]])[0].length);
+                }
                 value = value.map(function(r) {
                     return r.map(function(c) {
                         return vm.parseCells() ? Numbas.math.niceNumber(c, {style: vm.allowedNotationStyles[0]}) || '' : c
@@ -33896,8 +33916,10 @@ Numbas.signals.on('localisation initialised', () => {
                     }
                     if(v.valid) {
                         this.input(v.value);
-                        this.numRows(v.value.rows || v.value.length);
-                        this.numColumns(v.value.columns || (v.value || [[]])[0].length);
+                        if(this.allowResize()) {
+                            this.numRows(v.value.rows || v.value.length);
+                            this.numColumns(v.value.columns || (v.value.length ? v.value : [[]])[0].length);
+                        }
                     }
                 }, this)
             ];
@@ -33988,6 +34010,9 @@ Numbas.signals.on('localisation initialised', () => {
             this.numRows = Knockout.computed({
                 read: _numRows,
                 write: function(v) {
+                    if(!this.allowResize()) {
+                        return;
+                    }
                     v = parseInt(v);
                     var minRows = Knockout.unwrap(this.minRows);
                     var maxRows = Knockout.unwrap(this.maxRows);
@@ -34007,6 +34032,9 @@ Numbas.signals.on('localisation initialised', () => {
             this.numColumns = Knockout.computed({
                 read: _numColumns,
                 write: function(v) {
+                    if(!this.allowResize()) {
+                        return;
+                    }
                     var minColumns = Knockout.unwrap(this.minColumns);
                     var maxColumns = Knockout.unwrap(this.maxColumns);
                     v = minColumns == 0 ? v : Math.max(minColumns, v);
@@ -34244,7 +34272,7 @@ Numbas.signals.on('localisation initialised', () => {
 
     Knockout.components.register('answer-widget-radios', {
         viewModel: function(params) {
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.disable = params.disable;
             this.options = Knockout.unwrap(params.options);
@@ -34340,7 +34368,7 @@ Numbas.signals.on('localisation initialised', () => {
     });
     Knockout.components.register('answer-widget-dropdown', {
         viewModel: function(params) {
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.disable = params.disable;
             this.options = Knockout.unwrap(params.options);
@@ -34390,6 +34418,9 @@ Numbas.signals.on('localisation initialised', () => {
                 }, this)
             ];
             this.setAnswerJSON = Knockout.computed(function() {
+                if(Knockout.unwrap(this.disable)) {
+                    return;
+                }
                 var choice = this.choice();
                 if(choice && choice.index !== null) {
                     var value;
@@ -34425,7 +34456,7 @@ Numbas.signals.on('localisation initialised', () => {
     Knockout.components.register('answer-widget-checkboxes', {
         viewModel: function(params) {
             var vm = this;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.disable = params.disable;
             this.options = Knockout.unwrap(params.options);
@@ -34529,7 +34560,7 @@ Numbas.signals.on('localisation initialised', () => {
     Knockout.components.register('answer-widget-m_n_x', {
         viewModel: function(params) {
             var vm = this;
-            this.part = params.part;
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.answerJSON = params.answerJSON;
             this.disable = params.disable;
@@ -35684,23 +35715,6 @@ JMEPart.prototype = /** @lends Numbas.JMEPart.prototype */
         disabledFunctions: [],
         notation: 'standard',
     },
-    /** The name of the input widget this part uses, if any.
-     *
-     * @returns {string}
-     */
-    input_widget: function() {
-        return 'jme';
-    },
-    /** Options for this part's input widget.
-     *
-     * @returns {object}
-     */
-    input_options: function() {
-        return {
-            showPreview: this.settings.showPreview,
-            returnString: true
-        };
-    },
 
     /** Get the notation used by this part.
      *
@@ -36023,32 +36037,6 @@ MatrixEntryPart.prototype = /** @lends Numbas.parts.MatrixEntryPart.prototype */
         gridlinesCustomRows: '',
         gridlinesCustomColumns: '',
     },
-    /** The name of the input widget this part uses, if any.
-     *
-     * @returns {string}
-     */
-    input_widget: function() {
-        return 'matrix';
-    },
-    /** Options for this part's input widget.
-     *
-     * @returns {object}
-     */
-    input_options: function() {
-        return {
-            allowFractions: this.settings.allowFractions,
-            allowedNotationStyles: ['plain', 'en', 'si-en'],
-            prefilledCells: this.settings.prefilledCells,
-            allowResize: this.settings.allowResize,
-            numRows: this.settings.numRows,
-            numColumns: this.settings.numColumns,
-            minColumns: this.settings.minColumns,
-            maxColumns: this.settings.maxColumns,
-            minRows: this.settings.minRows,
-            maxRows: this.settings.maxRows,
-            parseCells: false
-        };
-    },
     /** Compute the correct answer, based on the given scope.
      *
      * @param {Numbas.jme.Scope} scope
@@ -36089,9 +36077,16 @@ MatrixEntryPart.prototype = /** @lends Numbas.parts.MatrixEntryPart.prototype */
             this.studentAnswerRows = m.length;
             this.studentAnswerColumns = this.studentAnswerRows > 0 ? m[0].length : 0;
         } else {
-            this.studentAnswerRows = 0;
-            this.studentAnswerColumns = 0;
+            this.studentAnswerRows = this.settings.numRows;
+            this.studentAnswerColumns = this.settings.numColumns;
             this.stagedAnswer = [];
+            for(let i=0; i<this.studentAnswerRows; i++) {
+                let row = [];
+                for(let j=0; j<this.studentAnswerColumns; j++) {
+                    row.push('');
+                }
+                this.stagedAnswer.push(row);
+            }
         }
         this.studentAnswer = this.stagedAnswer;
     },
@@ -36451,37 +36446,6 @@ MultipleResponsePart.prototype = /** @lends Numbas.parts.MultipleResponsePart.pr
         interpretedAnswerForm: 'list of list of boolean',
         choicesHeader: '',
         answersHeader: '',
-    },
-    /** The name of the input widget this part uses, if any.
-     *
-     * @returns {string}
-     */
-    input_widget: function() {
-        switch(this.type) {
-            case '1_n_2':
-                if(this.settings.displayType == 'dropdownlist') {
-                    return 'dropdown';
-                } else {
-                    return 'radios';
-                }
-            case 'm_n_2':
-                return 'checkboxes';
-            case 'm_n_x':
-                return 'm_n_x';
-        }
-    },
-    /** Options for this part's input widget.
-     *
-     * @returns {object}
-     */
-    input_options: function() {
-        return {
-            choices: this.settings.choices,
-            answers: this.settings.answers,
-            displayType: this.settings.displayType,
-            layout: this.layout,
-            answerAsArray: true
-        };
     },
     /** Compute the correct answer, based on the given scope - a matrix filled with 1 for choices that should be selected, and 0 otherwise.
      *
