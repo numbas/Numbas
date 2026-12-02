@@ -361,6 +361,10 @@ class NumbasExamElement extends HTMLElement {
             }
         };
 
+        vm.show_theme_links = Knockout.pureComputed(() => {
+            return vm.exam()?.exam.settings.showThemeLinks || false;
+        });
+
 
         vm.css = Knockout.pureComputed(function() {
             var exam = vm.exam();

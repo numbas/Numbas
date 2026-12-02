@@ -27384,7 +27384,7 @@ Exam.prototype = /** @lends Numbas.Exam.prototype */ {
         var navigation = tryGet(data, 'navigation');
         let onleave;
         if(navigation) {
-            tryLoad(navigation, ['allowRegen', 'allowSteps', 'showFrontPage', 'showResultsPage', 'preventLeave', 'typeendtoleave', 'startPassword', 'allowAttemptDownload', 'downloadEncryptionKey', 'autoSubmit', 'navigateMode'], settings);
+            tryLoad(navigation, ['allowRegen', 'allowSteps', 'showFrontPage', 'showResultsPage', 'preventLeave', 'typeendtoleave', 'startPassword', 'allowAttemptDownload', 'downloadEncryptionKey', 'autoSubmit', 'navigateMode', 'showThemeLinks'], settings);
             tryLoad(navigation, ['reverse', 'browse'], settings, ['navigateReverse', 'navigateBrowse']);
             onleave = tryGet(navigation, 'onleave');
         }
@@ -27573,6 +27573,7 @@ Exam.prototype = /** @lends Numbas.Exam.prototype */ {
      * @property {string} revealExpectedAnswers - When should expected answers be shown?
      * @property {boolean} resultsprintquestions - Show questions in printed results?
      * @property {boolean} resultsprintadvice - Show advice in printed results?
+     * property {boolean} showThemeLinks - Show links in the user interface, outside exam content?
      * @memberof Numbas.Exam
      * @instance
      */
@@ -27612,7 +27613,8 @@ Exam.prototype = /** @lends Numbas.Exam.prototype */ {
         resultsprintquestions: true,
         resultsprintadvice: true,
         diagnosticScript: 'diagnosys',
-        customDiagnosticScript: ''
+        customDiagnosticScript: '',
+        showThemeLinks: true
     },
     /** Definition of the exam
      *

@@ -1,3 +1,8 @@
 <footer class="copyright-footer">
+    <!-- ko if: $root.show_theme_links -->
     Created using <a target="_blank" href="https://www.numbas.org.uk">Numbas</a> v{{numbas_version}}, developed by <a target="_blank" href="https://www.newcastle.ac.uk">Newcastle University</a>.
+    <!-- /ko -->
+    <!-- ko if: !$root.show_theme_links() -->
+    Created using Numbas v{{numbas_version}}, developed by Newcastle University.
+    <!-- /ko -->
 </footer>

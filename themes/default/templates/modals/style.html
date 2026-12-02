@@ -98,8 +98,10 @@
         {% endblock style_modal_body %}
 
         {% if options.accessibility_statement_url %}
+        <!-- ko if: $root.show_theme_links -->
         <hr/>
         <p class="help-block"><a href="{{options.accessibility_statement_url}}" target="_blank" data-localise="accessibility statement"></a></p>
+        <!-- /ko -->
         {% endif %}
 
         <footer>
