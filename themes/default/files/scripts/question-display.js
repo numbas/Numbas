@@ -577,6 +577,9 @@ Numbas.queueScript('question-display', ['display-util', 'display-base', 'jme-var
             q.allParts().forEach(function(part) {
                 part.display.end();
             });
+            q.allParts().forEach(function(part) {
+                part.setDirty(false);
+            });
             Numbas.display.typeset(this.html);
         }
     };

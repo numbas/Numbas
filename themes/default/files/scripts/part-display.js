@@ -1024,6 +1024,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
          */
         end: function() {
             this.restoreAnswer(this.part.studentAnswer);
+            this.part.setDirty(false);
         }
     };
 });

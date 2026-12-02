@@ -73,12 +73,15 @@ Numbas.queueScript('display/parts/gapfill',['display-base','part-display','util'
         {
         },
         init: function() {
-            for(var i=0;i<this.part.gaps.length; i++)
+            for(var i=0;i<this.part.gaps.length; i++) {
                 this.part.gaps[i].display.init();
+            }
         },
         end: function() {
-            for(var i=0;i<this.part.gaps.length; i++)
+            for(var i=0;i<this.part.gaps.length; i++) {
                 this.part.gaps[i].display.end();
+            }
+            this.part.setDirty(false);
         }
     };
     display.GapFillPartDisplay = extend(display.PartDisplay,display.GapFillPartDisplay,true);
