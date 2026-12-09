@@ -130,9 +130,9 @@ tests/locales.js: $(LOCALES)
 
 locales: tests/locales.js
 
-build-docs/index.html: $(ALL_SOURCES) docs.md jsdoc.conf
+build-docs/index.html: $(ALL_SOURCES) docs.md jsdoc.conf.js
 	@echo "Making API documentation..."
-	GIT_BRANCH=`jj bookmark list -r @- -T "name"` jsdoc -c jsdoc.conf -t $(JSDOC_TEMPLATE_PATH)
+	GIT_BRANCH=`jj bookmark list -r @- -T "name"` jsdoc -c jsdoc.conf.js -t $(JSDOC_TEMPLATE_PATH)
 	$(created)
 
 docs: build-docs/index.html

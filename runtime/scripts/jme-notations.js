@@ -231,6 +231,69 @@ class BooleanNotation extends Notation {
     }
 }
 
+ class VectorShorthandParser extends jme.Parser {
+    constructor(options) {
+        super(options);
+        this.make_re();
+    }
+
+    ops = jme.standardParser.ops.filter((x) => !['<', '>'].contains(x));
+
+    re = Object.assign({}, jme.standardParser.re, {
+        re_punctuation: /^(?!["'.])([,[\]<>\p{Ps}\p{Pe}])/u,
+    });
+
+    /** Is this token an opening bracket, such as `(` or `[`?
+     *
+     * @param {Numbas.jme.token} tok
+     * @returns {boolean}
+     */
+    is_opening_bracket(tok) {
+        return tok.type.match(/^(?:<|\p{Ps})$/u);
+    }
+
+    /** Is this token a closing bracket, such as `(` or `[`?
+     *
+     * @param {Numbas.jme.token} tok
+     * @returns {boolean}
+     */
+    is_closing_bracket(tok) {
+        return tok.type.match(/^(?:>|\p{Pe})$/u);
+    }
+
+    shunt_type_actions = Object.assign({}, jme.standardParser.shunt_type_actions, {
+        '<'(tok) {
+            this.shunt_open_bracket(tok);
+        },
+
+        '>'(tok) {
+            this.shunt_close_bracket('<', tok);
+
+            var ntok = new Numbas.jme.types.TFunc('dot');
+            ntok.pos = tok.pos;
+            ntok.vars = 2;
+            this.addoutput(ntok);
+        },
+
+        '('(tok) {
+            this.shunt_open_bracket(tok)
+            this.listmode.push('new');
+        },
+
+        ')'(tok) {
+            var n = this.shunt_close_bracket('(', tok);
+
+            this.listmode.pop();
+
+            var ntok = new Numbas.jme.types.TFunc('vector');
+            ntok.pos = tok.pos;
+            ntok.vars = n;
+            this.addoutput(ntok);
+        }
+    });
+}
+
+
 /**
  * Angle brackets represent dot product, and parentheses on their own delimit vectors:
  * `<(1,2), (3,4)>` in this parser == `dot(vector(1,2), vector(3,4))` in the standard parser.
@@ -238,67 +301,7 @@ class BooleanNotation extends Notation {
 class VectorShorthandNotation extends Notation {
     name = 'Vector shorthand';
 
-    Parser = class extends jme.Parser {
-        constructor(options) {
-            super(options);
-            this.make_re();
-        }
-
-        ops = jme.standardParser.ops.filter((x) => !['<', '>'].contains(x));
-
-        re = Object.assign({}, jme.standardParser.re, {
-            re_punctuation: /^(?!["'.])([,[\]<>\p{Ps}\p{Pe}])/u,
-        });
-
-        /** Is this token an opening bracket, such as `(` or `[`?
-         *
-         * @param {Numbas.jme.token} tok
-         * @returns {boolean}
-         */
-        is_opening_bracket(tok) {
-            return tok.type.match(/^(?:<|\p{Ps})$/u);
-        }
-
-        /** Is this token a closing bracket, such as `(` or `[`?
-         *
-         * @param {Numbas.jme.token} tok
-         * @returns {boolean}
-         */
-        is_closing_bracket(tok) {
-            return tok.type.match(/^(?:>|\p{Pe})$/u);
-        }
-
-        shunt_type_actions = Object.assign({}, jme.standardParser.shunt_type_actions, {
-            '<'(tok) {
-                this.shunt_open_bracket(tok);
-            },
-
-            '>'(tok) {
-                this.shunt_close_bracket('<', tok);
-
-                var ntok = new Numbas.jme.types.TFunc('dot');
-                ntok.pos = tok.pos;
-                ntok.vars = 2;
-                this.addoutput(ntok);
-            },
-
-            '('(tok) {
-                this.shunt_open_bracket(tok)
-                this.listmode.push('new');
-            },
-
-            ')'(tok) {
-                var n = this.shunt_close_bracket('(', tok);
-
-                this.listmode.pop();
-
-                var ntok = new Numbas.jme.types.TFunc('vector');
-                ntok.pos = tok.pos;
-                ntok.vars = n;
-                this.addoutput(ntok);
-            }
-        });
-    }
+    Parser = VectorShorthandParser;
 
     JMEifier = class extends jme.display.JMEifier {
         typeToJME = Object.assign({}, jme.display.JMEifier.prototype.typeToJME, {
