@@ -15,14 +15,14 @@ Numbas.queueScript('question-display', ['display-util', 'display-base', 'jme-var
         this.contextDescription = R('question.header', {number:q.number + 1});
 
         /** The question statement, as a string of HTML.
-         * @member {HTML} statement
-         * @memberof Numbas.display.QuestionDisplay;
+         * @member {string} statement
+         * @memberof Numbas.display.QuestionDisplay
          */
         this.statement = q.statement || '';
 
         /** The question advice, as a string of HTML.
-         * @member {HTML} advice
-         * @memberof Numbas.display.QuestionDisplay;
+         * @member {string} advice
+         * @memberof Numbas.display.QuestionDisplay
          */
         this.advice = q.advice || '';
 

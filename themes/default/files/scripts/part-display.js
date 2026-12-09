@@ -51,14 +51,14 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
 
         /** Observable for the value received from the answer input widget.
          *
-         * @member {{value: anything, valid: boolean, warnings: Array.<string>}} input_answer
+         * @member {{value: any, valid: boolean, warnings: Array.<string>}} input_answer
          * @memberof Numbas.display.PartDisplay
          */
         this.input_answer = Knockout.observable({valid: false});
 
         /** Observable for the correct answer to this part, to give to the input widget.
          *
-         * @member {{value: anything, valid: boolean, warnings: Array.<string>}} input_answer
+         * @member {{value: any, valid: boolean, warnings: Array.<string>}} input_answer
          * @memberof Numbas.display.PartDisplay
          */
         this.correct_answer = Knockout.observable({valid: false});
@@ -69,7 +69,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
                 this.setStudentAnswer(value);
             }
             if(warnings?.length) {
-                for(let warning of warnings) {
+                for(const warning of warnings) {
                     p.giveWarning(warning);
                 }
             }
@@ -95,7 +95,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
          */
         this.question = p.question;
 
-        this.inline = p.isGap && !((p.type == '1_n_2'&& p.settings.displayType != 'dropdownlist') || p.type == 'm_n_2' || p.type == 'm_n_x');
+        this.inline = p.isGap && !((p.type == '1_n_2' && p.settings.displayType != 'dropdownlist') || p.type == 'm_n_2' || p.type == 'm_n_x');
 
         /** Should this part be shown?
          *
@@ -744,7 +744,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
                 gap: p.isGap,
                 dirty: this.isDirty(),
                 'has-name': this.showName(),
-                answered: this.answered(), 
+                answered: this.answered(),
                 'has-feedback-messages': this.hasFeedbackMessages()
             }
             classes[`type-${p.type}`] = true;
@@ -813,6 +813,8 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
         },
 
         /** Make HTML for this part.
+         *
+         * @returns {Element}
          */
         makeHTML: async function() {
             const p = this.part;

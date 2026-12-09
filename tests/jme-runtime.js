@@ -1273,9 +1273,12 @@ var util = Numbas.util = /** @lends Numbas.util */ {
     },
 
     /** Convert a number of marks to a string.
+     *
+     * @param {number} value
+     * @returns {string}
      */
     numMarks: function(value) {
-        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/,'');
+        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/, '');
         return x;
     },
 
@@ -5529,7 +5532,7 @@ var matrixmath = Numbas.matrixmath = {
      * @returns {boolean}
      */
     is_zero: function(m) {
-        return m.every((r) => r.every(c => c == 0));
+        return m.every((r) => r.every((c) => c == 0));
     },
 
     /** Negate a matrix - negate each of its elements .
@@ -22864,8 +22867,12 @@ jme.variables = /** @lends Numbas.jme.variables */ {
             }
         });
 
+        /** Compute all the variables in the given list.
+         *
+         * @param {Array.<string>} targets - Names of variables to compute.
+         */
         async function compute_all(targets) {
-            for(let v of targets) {
+            for(const v of targets) {
                 await computeFn(v, todo, scope, undefined, computeFn);
             }
         }

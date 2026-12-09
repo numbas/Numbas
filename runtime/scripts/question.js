@@ -182,7 +182,7 @@ Question.prototype = /** @lends Numbas.Question.prototype */
     maxMarks: 0,
 
     /** The question's custom name.
-     * 
+     *
      * @type {string}
      */
     customName: '',

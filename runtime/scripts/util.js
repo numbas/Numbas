@@ -843,9 +843,12 @@ var util = Numbas.util = /** @lends Numbas.util */ {
     },
 
     /** Convert a number of marks to a string.
+     *
+     * @param {number} value
+     * @returns {string}
      */
     numMarks: function(value) {
-        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/,'');
+        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/, '');
         return x;
     },
 

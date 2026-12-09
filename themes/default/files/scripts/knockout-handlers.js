@@ -74,10 +74,6 @@ Numbas.queueScript('knockout-handlers', ['display-util', 'display-base', 'answer
             if(value) {
                 value();
             }
-            const attr = allBindings.get('attr');
-            if(attr) {
-                const placeholder = Knockout.unwrap(attr.placeholder);
-            }
             resize_input_to_value(element);
         }
     }
@@ -569,7 +565,7 @@ Numbas.queueScript('knockout-handlers', ['display-util', 'display-base', 'answer
             Numbas.display_util.set_jme_scope(element, scope);
             Numbas.jme.variables.DOMcontentsubvars(element, scope);
             let root_element;
-            for(let ctx of bindingContext['$parents']) {
+            for(const ctx of bindingContext['$parents']) {
                 root_element = ctx['root_element'];
                 if(root_element) {
                     break;

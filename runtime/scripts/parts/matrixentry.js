@@ -276,9 +276,9 @@ MatrixEntryPart.prototype = /** @lends Numbas.parts.MatrixEntryPart.prototype */
             this.studentAnswerRows = this.settings.numRows;
             this.studentAnswerColumns = this.settings.numColumns;
             this.stagedAnswer = [];
-            for(let i=0; i<this.studentAnswerRows; i++) {
-                let row = [];
-                for(let j=0; j<this.studentAnswerColumns; j++) {
+            for(let i = 0; i < this.studentAnswerRows; i++) {
+                const row = [];
+                for(let j = 0; j < this.studentAnswerColumns; j++) {
                     row.push('');
                 }
                 this.stagedAnswer.push(row);

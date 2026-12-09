@@ -3313,7 +3313,7 @@ var matrixmath = Numbas.matrixmath = {
      * @returns {boolean}
      */
     is_zero: function(m) {
-        return m.every((r) => r.every(c => c == 0));
+        return m.every((r) => r.every((c) => c == 0));
     },
 
     /** Negate a matrix - negate each of its elements .

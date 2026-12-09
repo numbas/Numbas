@@ -1274,9 +1274,12 @@ var util = Numbas.util = /** @lends Numbas.util */ {
     },
 
     /** Convert a number of marks to a string.
+     *
+     * @param {number} value
+     * @returns {string}
      */
     numMarks: function(value) {
-        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/,'');
+        const x = Numbas.math.niceNumber(value, {precisionType: 'dp', precision: 3}).replace(/\.?0+$/, '');
         return x;
     },
 
@@ -5530,7 +5533,7 @@ var matrixmath = Numbas.matrixmath = {
      * @returns {boolean}
      */
     is_zero: function(m) {
-        return m.every((r) => r.every(c => c == 0));
+        return m.every((r) => r.every((c) => c == 0));
     },
 
     /** Negate a matrix - negate each of its elements .
@@ -22200,8 +22203,12 @@ jme.variables = /** @lends Numbas.jme.variables */ {
             }
         });
 
+        /** Compute all the variables in the given list.
+         *
+         * @param {Array.<string>} targets - Names of variables to compute.
+         */
         async function compute_all(targets) {
-            for(let v of targets) {
+            for(const v of targets) {
                 await computeFn(v, todo, scope, undefined, computeFn);
             }
         }
@@ -26203,7 +26210,7 @@ Question.prototype = /** @lends Numbas.Question.prototype */
     maxMarks: 0,
 
     /** The question's custom name.
-     * 
+     *
      * @type {string}
      */
     customName: '',
@@ -33628,17 +33635,17 @@ Numbas.signals.on('localisation initialised', () => {
     /** A mathematical expression input.
      *
      * Options:
-     *  { 
-     *      showPreview: boolean - Show a preview rendering of the expression?
-     *      returnString: boolean - If true, the returned value is just the string the student entered. If false, it's an object {tree: Numbas.jme.tree, string: string}.
-     *      notation: Numbas.jme.Notation - The notation to use.
-     *      expand_settings: Numbas.jme.expand_juxtapositions_options - Settings for expanding juxtapositions. If not given, then expandJuxtapositions isn't called.
-     *  }
+     * {
+     * showPreview: boolean - Show a preview rendering of the expression?
+     * returnString: boolean - If true, the returned value is just the string the student entered. If false, it's an object {tree: Numbas.jme.tree, string: string}.
+     * notation: Numbas.jme.Notation - The notation to use.
+     * expand_settings: Numbas.jme.expand_juxtapositions_options - Settings for expanding juxtapositions. If not given, then expandJuxtapositions isn't called.
+     * }
      */
     Knockout.components.register('answer-widget-jme', {
         viewModel: function(params) {
             this.answerJSON = params.answerJSON;
-            var p = this.part = Knockout.unwrap(params.part);
+            this.part = Knockout.unwrap(params.part);
             this.id = params.id;
             this.options = Knockout.unwrap(params.options);
             this.showPreview = this.options.showPreview || false;
@@ -33693,7 +33700,6 @@ Numbas.signals.on('localisation initialised', () => {
             });
 
             this.latex = Knockout.pureComputed(() => {
-                const notation = this.notation();
                 const scope = this.scope();
 
                 try {
@@ -33725,7 +33731,7 @@ Numbas.signals.on('localisation initialised', () => {
                 if(this.options.returnString) {
                     return {valid: true, value: input, tree, warnings};
                 } else {
-                    return {valid: warnings.length==0, value: tree, string: input, warnings};
+                    return {valid: warnings.length == 0, value: tree, string: input, warnings};
                 }
             }, this);
             this.subscriptions = [
@@ -33801,25 +33807,25 @@ Numbas.signals.on('localisation initialised', () => {
     /** A matrix input.
      *
      * Options:
-     *  { 
-     *      allowFractions: boolean - Allow fractions?
-     *      allowedNotationStyles: Array<string> - List of allowed number notation styles.
-     *      allowResize: boolean - Can the student resize the matrix?
-     *      numRows: number
-     *      numColumns: number
-     *      minColumns: number
-     *      maxColumns: number
-     *      minRows: number
-     *      maxRows: number
-     *      prefilledCells: Array<Array<string>> - Array giving initial values for cells, or empty string.
-     *      gridlinesRows: Array<boolean> - Which rows should have lines drawn under them?
-     *      gridlinesColumns: Array<boolean> - Which columns should have lines drawn to their right?
-     *      showBrackets: boolean - Should the matrix be surrounded by brackets?
-     *      rowHeaders: Array<string> - Headers for the rows.
-     *      columnHeaders: Array<string> - Headers for the columns.
-     *      parseCells: boolean - If true, each cell's entry is parsed as a number. If false, it's left as a string.
-     *      cellFeedback: Array<Array<'incorrect'|'correct'|''>> - Correctness feedback for each cell.
-     *  }
+     * {
+     * allowFractions: boolean - Allow fractions?
+     * allowedNotationStyles: Array<string> - List of allowed number notation styles.
+     * allowResize: boolean - Can the student resize the matrix?
+     * numRows: number
+     * numColumns: number
+     * minColumns: number
+     * maxColumns: number
+     * minRows: number
+     * maxRows: number
+     * prefilledCells: Array<Array<string>> - Array giving initial values for cells, or empty string.
+     * gridlinesRows: Array<boolean> - Which rows should have lines drawn under them?
+     * gridlinesColumns: Array<boolean> - Which columns should have lines drawn to their right?
+     * showBrackets: boolean - Should the matrix be surrounded by brackets?
+     * rowHeaders: Array<string> - Headers for the rows.
+     * columnHeaders: Array<string> - Headers for the columns.
+     * parseCells: boolean - If true, each cell's entry is parsed as a number. If false, it's left as a string.
+     * cellFeedback: Array<Array<'incorrect'|'correct'|''>> - Correctness feedback for each cell.
+     * }
      */
     Knockout.components.register('answer-widget-matrix', {
         viewModel: function(params) {
@@ -34117,7 +34123,7 @@ Numbas.signals.on('localisation initialised', () => {
                     }))
                 }));
             }
-            
+
             setMatrix(Knockout.unwrap(params.value));
             this.disable = params.disable || false;
             this.keydown = function(obj, e) {
@@ -34245,8 +34251,8 @@ Numbas.signals.on('localisation initialised', () => {
                 <!-- ko if: allowResize -->
                 <div class="matrix-size">
                     <fieldset><legend class="sr-only">${R('matrix input.size control legend')}</legend>
-                    <label class="num-rows">${R('matrix input.rows')}: <input type="number" data-bind="event: events, value: numRows, autosize: true, disable: disable, attr: {'min': minRows()==0 ? 1 : minRows(), 'max': maxRows()==0 ? '' : maxRows()}"/></label>
-                    <label class="num-columns">${R('matrix input.columns')}: <input type="number" min="1" data-bind="event: events, value: numColumns, autosize: true, disable: disable, attr: {'min': minColumns()==0 ? 1 : minColumns(), 'max': maxColumns()==0 ? '' : maxColumns()}"/></label>
+                    <label class="num-rows">${R('matrix input.rows')}: <input type="number" data-bind="event: events, value: numRows, autosize: true, disable: disable, attr: {'min': minRows() == 0 ? 1 : minRows(), 'max': maxRows() == 0 ? '' : maxRows()}"/></label>
+                    <label class="num-columns">${R('matrix input.columns')}: <input type="number" min="1" data-bind="event: events, value: numColumns, autosize: true, disable: disable, attr: {'min': minColumns() == 0 ? 1 : minColumns(), 'max': maxColumns() == 0 ? '' : maxColumns()}"/></label>
                     </fieldset>
                 </div>
                 <!-- /ko -->
@@ -34599,7 +34605,7 @@ Numbas.signals.on('localisation initialised', () => {
                 var answers = this.answers();
                 var ticks = [];
 
-                const makeCheckboxTicker = (i,j) => {
+                const makeCheckboxTicker = (i, j) => {
                     const ticked = Knockout.observable(false);
                     return {
                         ticked: ticked,
@@ -34614,7 +34620,7 @@ Numbas.signals.on('localisation initialised', () => {
                         display: this.layout[j][i]
                     };
                 }
-                const makeRadioTicker = (i,j) => {
+                const makeRadioTicker = (i, j) => {
                     const ticked = ticks[i].ticked;
                     return {
                         ticked: ticked,
@@ -34637,12 +34643,12 @@ Numbas.signals.on('localisation initialised', () => {
                     ticks.push(row);
                     if(this.input_type == 'checkbox') {
                         for(let j = 0;j < answers.length;j++) {
-                            row.push(makeCheckboxTicker(i,j));
+                            row.push(makeCheckboxTicker(i, j));
                         }
                     } else {
                         row.ticked = Knockout.observable(null);
                         for(let j = 0;j < answers.length;j++) {
-                            row.push(makeRadioTicker(i,j));
+                            row.push(makeRadioTicker(i, j));
                         }
                     }
                 }
@@ -34715,14 +34721,14 @@ Numbas.signals.on('localisation initialised', () => {
                     const value = v.value;
 
                     // return if nothing has changed
-                    if(current.length == value.length && current.every((r,i) => r.length==value[i].length && r.every((d,j) => d==(value[i] ||[])[j]))) {
+                    if(current.length == value.length && current.every((r, i) => r.length == value[i].length && r.every((d, j) => d == (value[i] || [])[j]))) {
                         return;
                     }
 
                     if(this.input_type == 'checkbox') {
-                        this.ticks().forEach((r,i) => r.forEach((d,j) => d.ticked((value[j] || [])[i])));
+                        this.ticks().forEach((r, i) => r.forEach((d, j) => d.ticked((value[j] || [])[i])));
                     } else {
-                        this.ticks().forEach((r,i) => r.forEach((d,j) => {
+                        this.ticks().forEach((r, i) => r.forEach((d, j) => {
                             if((value[j] || [])[i]) {
                                 d.ticked(j);
                             }
@@ -34773,10 +34779,10 @@ Numbas.signals.on('localisation initialised', () => {
                                 <!-- ko foreach: $parent.ticks()[$index()] -->
                                     <td data-bind="css: css">
                                         <label>
-                                    <!-- ko if: $parents[1].input_type=="checkbox" -->
+                                    <!-- ko if: $parents[1].input_type == "checkbox" -->
                                         <input type="checkbox" data-bind="visible: display, checked: ticked, disable: $parents[1].disable, event: $parents[1].events"/>
                                     <!-- /ko -->
-                                    <!-- ko if: $parents[1].input_type=="radio" -->
+                                    <!-- ko if: $parents[1].input_type == "radio" -->
                                         <input type="radio" data-bind="visible: display, attr: {name: name, value: $index()}, checked: ticked, disable: $parents[1].disable, event: $parents[1].events, checkedValue: $index()"/>
                                     <!-- /ko -->
                                         </label>
@@ -36085,9 +36091,9 @@ MatrixEntryPart.prototype = /** @lends Numbas.parts.MatrixEntryPart.prototype */
             this.studentAnswerRows = this.settings.numRows;
             this.studentAnswerColumns = this.settings.numColumns;
             this.stagedAnswer = [];
-            for(let i=0; i<this.studentAnswerRows; i++) {
-                let row = [];
-                for(let j=0; j<this.studentAnswerColumns; j++) {
+            for(let i = 0; i < this.studentAnswerRows; i++) {
+                const row = [];
+                for(let j = 0; j < this.studentAnswerColumns; j++) {
                     row.push('');
                 }
                 this.stagedAnswer.push(row);

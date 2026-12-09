@@ -439,8 +439,12 @@ jme.variables = /** @lends Numbas.jme.variables */ {
             }
         });
 
+        /** Compute all the variables in the given list.
+         *
+         * @param {Array.<string>} targets - Names of variables to compute.
+         */
         async function compute_all(targets) {
-            for(let v of targets) {
+            for(const v of targets) {
                 await computeFn(v, todo, scope, undefined, computeFn);
             }
         }
