@@ -122,7 +122,7 @@
 
         <span
             class="student answer"
-            data-bind="css: {answered: scoreFeedback.answered, 'has-warnings': hasWarnings}, attr: {'feedback-state': scoreFeedback.state}"
+            data-bind="css: {answered: scoreFeedback.answered, 'has-warnings': hasWarnings}, attr: {'feedback-state': scoreFeedback.state}, style: {'anchor-name': '--'+part.full_path+'-warnings-anchor'}"
         >
             <!-- ko if: $data.input_widget -->
             <span data-bind="if: part.steps.length" data-localise="part.with steps answer prompt"></span>
@@ -132,7 +132,7 @@
 
             <span data-bind="feedbackicon: scoreFeedback"></span>
 
-            <span class="warnings alert alert-warning" aria-live="assertive" role="alert" data-bind="visible: warningsShown, css: {shown: warningsShown}, attr: {id: part.full_path+'-warnings'}">
+            <span class="warnings alert alert-warning" aria-live="assertive" role="alert" popover="manual" data-bind="popover: warningsShown, style: {'position-anchor': '--'+part.full_path+'-warnings-anchor'}, attr: {id: part.full_path+'-warnings'}">
                 <!-- ko foreach: warnings -->
                 <span class="warning" data-bind="latex: message"></span>
                 <!-- /ko -->

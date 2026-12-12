@@ -429,6 +429,33 @@ Numbas.queueScript('knockout-handlers', ['display-util', 'display-base', 'answer
         }
     }
 
+    /** Show or hide a popover element (one with a `popover` attribute) according to the bound value.
+     * In browsers without the Popover API, fall back to toggling `display`.
+     */
+    Knockout.bindingHandlers.popover = {
+        init: function(element, valueAccessor) {
+            const value = valueAccessor();
+            if(typeof value == 'function' && typeof element.showPopover == 'function') {
+                element.addEventListener('toggle', function() {
+                    value(element.matches(':popover-open'));
+                });
+            }
+        },
+
+        update: function(element, valueAccessor) {
+            const show = Knockout.unwrap(valueAccessor());
+            if(typeof element.showPopover == 'function') {
+                if(show && !element.matches(':popover-open')) {
+                    element.showPopover();
+                } else if(!show && element.matches(':popover-open')) {
+                    element.hidePopover();
+                }
+            } else {
+                element.style.display = show ? 'inline-block' : 'none';
+            }
+        }
+    }
+
     Knockout.bindingHandlers.modal = {
         init: function(element, valueAccessor) {
             const options = valueAccessor();

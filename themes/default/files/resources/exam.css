@@ -624,10 +624,6 @@ Copyright 2011-25 Newcastle University
             &.gap {
                 margin-top: 0;
                 margin-bottom: 0;
-
-                & .warnings {
-                    margin-top: -var(--half-space);
-                }
             }
 
             .parts > .part-wrapper > &.has-name {
@@ -699,26 +695,35 @@ Copyright 2011-25 Newcastle University
             }
 
             & .warnings {
-                position: absolute;
-                z-index: 1;
+                /* The warnings box is a popover (see the part template), positioned below the student's answer with CSS anchor positioning.
+                   `position-anchor` is set inline to a name unique to this part; the `.student.answer` element carries the matching `anchor-name`.
+                   Without anchor positioning, the popover keeps its default centred placement. */
                 width: 20em;
-                margin-top: var(--spacing);
-                opacity: 0;
-                display: inline-block;
-                transition: opacity var(--transition-duration);
+                max-width: calc(100vw - 2 * var(--spacing));
 
                 & .warning {
                     margin: var(--text-pad);
                     display: block;
                 }
 
-
-                &.stick-right {
-                    right: var(--half-space);
+                @supports (top: anchor(bottom)) {
+                    position: fixed;
+                    inset: auto;
+                    top: anchor(bottom);
+                    left: anchor(left);
+                    margin: var(--spacing) 0 0 0;
+                    position-try-fallbacks: --warnings-below-inline-end, --warnings-above-inline-start, --warnings-above-inline-end;
+                    position-visibility: anchors-visible;
                 }
+            }
 
-                &.shown {
-                    opacity: 1;
+            &.gap .warnings {
+                @supports (top: anchor(bottom)) {
+                    top: anchor(top);
+                    left: anchor(right);
+                    margin-top: calc(-1 * var(--half-space));
+                    margin-left: var(--spacing);
+                    position-try-fallbacks: --warnings-below-inline-start, --warnings-below-inline-end, --warnings-inline-start-top;
                 }
             }
 
@@ -1613,4 +1618,52 @@ Copyright 2011-25 Newcastle University
         }
     }
 
+}
+
+/* Fallback positions for the part warnings popovers, tried in order when the default position would overflow the viewport.
+   These are referenced by `position-try-fallbacks` in the `.warnings` rules above. */
+
+@position-try --warnings-below-inline-end {
+    top: anchor(bottom);
+    right: anchor(right);
+    bottom: auto;
+    left: auto;
+    margin-top: var(--spacing);
+}
+
+@position-try --warnings-below-inline-start {
+    top: anchor(bottom);
+    left: anchor(left);
+    right: auto;
+    bottom: auto;
+    margin-top: var(--spacing);
+    margin-left: 0;
+}
+
+@position-try --warnings-above-inline-start {
+    bottom: anchor(top);
+    left: anchor(left);
+    top: auto;
+    right: auto;
+    margin-top: 0;
+    margin-bottom: var(--spacing);
+}
+
+@position-try --warnings-above-inline-end {
+    bottom: anchor(top);
+    right: anchor(right);
+    top: auto;
+    left: auto;
+    margin-top: 0;
+    margin-bottom: var(--spacing);
+}
+
+@position-try --warnings-inline-start-top {
+    top: anchor(top);
+    right: anchor(left);
+    bottom: auto;
+    left: auto;
+    margin-top: calc(-1 * var(--half-space));
+    margin-right: var(--spacing);
+    margin-left: 0;
 }

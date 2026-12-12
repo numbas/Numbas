@@ -237,61 +237,8 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
             }
         }, this);
 
-        /** Position the warnings box.
-         */
-        function position_warnings() {
-            if(!pd.html || !pd.warningsShown.peek()) {
-                return;
-            }
-            var margin = 10;
-
-            var answer = pd.html.querySelector(':scope .student.answer');
-            var warnings_box = answer.querySelector('.warnings');
-            var offsetTop = 0;
-            var offsetLeft = 0;
-            var el = answer;
-            if(!el) {
-                return;
-            }
-            while(el.offsetParent && !el.classList.contains('question')) {
-                offsetTop += el.offsetTop;
-                offsetLeft += el.offsetLeft;
-                el = el.offsetParent;
-            }
-            var answer_height = answer.getBoundingClientRect().height;
-            var answer_width = answer.getBoundingClientRect().width;
-
-            var wtop = offsetTop + (p.isGap ? 0 : answer_height);
-            var wleft = (offsetLeft + (p.isGap ? margin + answer_width : 0));
-
-            warnings_box.style.top = wtop + 'px';
-            warnings_box.style.left = wleft + 'px';
-
-            var box = warnings_box.getBoundingClientRect();
-            const question_html = pd.part.question.display.html;
-            var question_box = question_html.getBoundingClientRect();
-            var docWidth = question_box.width;
-            var dr = box.right - question_box.left - docWidth + margin;
-            warnings_box.classList.remove('shifted-down');
-            if(dr > 0) {
-                wleft -= dr;
-                if(p.isGap) {
-                    wtop += answer_height;
-                    warnings_box.classList.add('shifted-down');
-                }
-                warnings_box.style.left = wleft + 'px';
-                warnings_box.style.top = wtop + 'px';
-            }
-            warnings_box.style.width = '';
-            const ideal_width = parseFloat(window.getComputedStyle(warnings_box).width.replace('px', ''));
-            var maxWidth = docWidth - 3 * margin;
-            if(ideal_width > maxWidth) {
-                warnings_box.style.width = maxWidth + 'px';
-            }
-        }
-
-
         /** Show the warnings.
+         * The warnings element is a popover anchored to the student's answer (see the `warnings` element in the part template and the `.warnings` rules in exam.css), so the browser keeps it positioned next to the answer without any manual layout work here.
          *
          * @member {Function} showWarnings
          * @function
@@ -299,10 +246,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
          */
         this.showWarnings = function() {
             this.warningsShown(true);
-            position_warnings();
         }
-
-        setInterval(position_warnings, 200);
 
         /** Hide the warnings.
          *
