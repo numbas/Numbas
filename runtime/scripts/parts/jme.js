@@ -136,6 +136,11 @@ JMEPart.prototype = /** @lends Numbas.JMEPart.prototype */
      * @property {boolean} allowUnknownFunctions - Allow the use of unknown functions in the answer? If false, application of unknown functions will be considered as multiplication instead.
      * @property {boolean} implicitFunctionComposition - Consider juxtaposition of function names as composition?
      * @property {boolean} caseSensitive - Should the answer expression be parsed as case-sensitive?
+     * @property {Array.<string>} functionSets - Names of sets of functions available in this part.
+     * @property {Array.<string>} enabledFunctions - Names of individual functions enabled in this part.
+     * @property {Array.<string>} disabledFunctions: [] - Names of individual functions disabled in this part.
+     * @property {string} notation - The notation used for answers.
+     * @property {boolean} showPreview - Show a live preview rendering of the student's answer?
      */
     settings:
     {
@@ -163,12 +168,13 @@ JMEPart.prototype = /** @lends Numbas.JMEPart.prototype */
         notAllowedPC: 0,
         notAllowedMessage: '',
         notAllowedShowStrings: false,
+        mustMatchPatternString: '',
         mustMatchPattern: '',
         mustMatchPC: 0,
         mustMatchMessage: '',
         nameToCompare: '',
-        checkVariableNames: false,
         mustMatchWarningTime: 'submission',
+        checkVariableNames: false,
         singleLetterVariables: false,
         allowUnknownFunctions: true,
         implicitFunctionComposition: false,
@@ -177,6 +183,7 @@ JMEPart.prototype = /** @lends Numbas.JMEPart.prototype */
         enabledFunctions: [],
         disabledFunctions: [],
         notation: 'standard',
+        showPreview: true,
     },
 
     /** Get the notation used by this part.
