@@ -17,7 +17,7 @@
   },
   "homepage": "https://github.com/numbas/Numbas#readme",
   "dependencies": {
-    "jsdom": "^20.0.0"
+    "jsdom": "^31.3.0"
   },
   "devDependencies": {
     "qunit": "^2.19.1"
