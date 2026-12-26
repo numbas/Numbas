@@ -2590,7 +2590,7 @@ var math = Numbas.math = /** @lends Numbas.math */ {
             } else if(n.im == 0) {
                 return Math.abs(n.re);
             } else {
-                return Math.sqrt(n.re * n.re + n.im * n.im)
+                return Math.hypot(n.re, n.im);
             }
         } else if(typeof n == 'bigint') {
             return n >= 0n ? n : -n;

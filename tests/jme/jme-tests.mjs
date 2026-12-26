@@ -854,6 +854,8 @@ Numbas.queueScript('jme_tests',['qunit','jme','jme-rules','jme-display','jme-cal
     QUnit.test('Number functions',function(assert) {
         closeEqual(assert, evaluate('abs(-5.4)').value,5.4,'abs(-5.4)');
         closeEqual(assert, evaluate('abs(1+i)').value,Math.sqrt(2),'abs(1+i)');
+        assert.strictEqual(math.abs(math.complex(3e200,4e200)) / 1e200,5,'complex magnitude avoids overflow');
+        assert.strictEqual(math.abs(math.complex(3e-200,4e-200)) / 1e-200,5,'complex magnitude avoids underflow');
         closeEqual(assert, evaluate('abs([1,2,3,4])').value,4,'abs([1,2,3,4])');
         closeEqual(assert, evaluate('abs(1..5)').value,5,'abs(1..5)');
         closeEqual(assert, evaluate('abs(1..5#1.2)').value,4,'abs(1..5#1.2)');
