@@ -2590,7 +2590,12 @@ var math = Numbas.math = /** @lends Numbas.math */ {
             } else if(n.im == 0) {
                 return Math.abs(n.re);
             } else {
-                return Math.sqrt(n.re * n.re + n.im * n.im)
+                const squared = n.re * n.re + n.im * n.im;
+                // Rescale only on overflow or below the smallest normal double.
+                if(squared === Infinity || squared < 2 ** -1022) {
+                    return Math.hypot(n.re, n.im);
+                }
+                return Math.sqrt(squared);
             }
         } else if(typeof n == 'bigint') {
             return n >= 0n ? n : -n;
